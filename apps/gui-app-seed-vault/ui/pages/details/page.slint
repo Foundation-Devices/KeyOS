@@ -208,20 +208,52 @@ export component DetailsPage inherits BasePage {
                         }
                     }
 
-                    if CB.is-password(seed.seed-type): TitledInput {
-                        title: TR2.lookup(TrId.CreateItemPassword);
-                        placeholder: TR2.lookup(TrId.CreateItemPasswordFillerText);
-                        text: seed.password.password;
-                        has-notice: self.text == "";
-                        show-password: false;
-                        enabled: props.version != EditPageVersion.archive;
-                        input-type: InputType.password;
-                        locked: seed.seed-type == SeedViewType.password-generated;
+                    if CB.is-password(seed.seed-type): HorizontalLayout {
+                        spacing: Size.sz1;
 
-                        edited(text) => {
-                            new-password = text;
-                            self.has-notice = text == "";
-                            password-error = self.has-notice;
+                        password-input := TitledInput {
+                            horizontal-stretch: 1;
+                            title: TR2.lookup(TrId.CreateItemPassword);
+                            placeholder: TR2.lookup(TrId.CreateItemPasswordFillerText);
+                            text: new-password;
+                            has-notice: self.text == "";
+                            show-password: false;
+                            enabled: props.version != EditPageVersion.archive;
+                            input-type: InputType.password;
+                            locked: seed.seed-type == SeedViewType.password-generated;
+
+                            edited(text) => {
+                                new-password = text;
+                                self.has-notice = text == "";
+                                password-error = self.has-notice;
+                            }
+                        }
+
+                        // Only imported, active passwords accept camera input.
+                        if seed.seed-type == SeedViewType.password && props.version == EditPageVersion.edit: VerticalLayout {
+                            horizontal-stretch: 0;
+                            alignment: end;
+                            padding-bottom: Size.sz1;
+                            IconButton {
+                                size: Size.sz12;
+                                icon-size: Size.sz6;
+                                touch-factor: 1;
+                                icon: "camera";
+                                clicked => {
+                                    if (seed.seed-type == SeedViewType.password && props.version == EditPageVersion.edit) {
+                                        let scan = CB.scan-password-qr();
+                                        // Leave label/account and the saved seed untouched.
+                                        // Cancellation/errors also preserve the current eye state.
+                                        if (scan.result.success && scan.password != "") {
+                                            password-input.show-password = false;
+                                            new-password = scan.password;
+                                            password-input.has-notice = false;
+                                            password-error = false;
+                                        }
+                                        result = scan.result;
+                                    }
+                                }
+                            }
                         }
                     }
 

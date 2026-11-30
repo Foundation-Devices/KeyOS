@@ -103,24 +103,53 @@ export component PasswordPage inherits BasePage {
                         }
                     }
 
-                    password-input := TitledInput {
-                        title: TR2.lookup(TrId.CreateItemPassword);
-                        placeholder: TR2.lookup(TrId.CreateItemPasswordFillerText);
-                        text: new-seed.password.password;
-                        has-notice: self.text == "";
-                        show-password: false;
-                        input-type: InputType.password;
+                    HorizontalLayout {
+                        spacing: Size.sz1;
 
-                        edited(text) => {
-                            new-seed.password.password = text;
-                            self.has-notice = text == "";
-                            // TODO: potentially add warning copy
-                            // if (self.has-notice) {
-                            //     self.message = "Passwords must not be empty";
-                            // } else {
-                            //     self.message = "";
-                            // }
-                            password-error = self.has-notice;
+                        password-input := TitledInput {
+                            horizontal-stretch: 1;
+                            title: TR2.lookup(TrId.CreateItemPassword);
+                            placeholder: TR2.lookup(TrId.CreateItemPasswordFillerText);
+                            text: new-seed.password.password;
+                            has-notice: self.text == "";
+                            show-password: false;
+                            input-type: InputType.password;
+
+                            edited(text) => {
+                                new-seed.password.password = text;
+                                self.has-notice = text == "";
+                                // TODO: potentially add warning copy
+                                // if (self.has-notice) {
+                                //     self.message = "Passwords must not be empty";
+                                // } else {
+                                //     self.message = "";
+                                // }
+                                password-error = self.has-notice;
+                            }
+                        }
+
+                        VerticalLayout {
+                            horizontal-stretch: 0;
+                            alignment: end;
+                            padding-bottom: Size.sz1;
+                            IconButton {
+                                size: Size.sz12;
+                                icon-size: Size.sz6;
+                                touch-factor: 1;
+                                icon: "camera";
+                                clicked => {
+                                    let scan = CB.scan-password-qr();
+                                    // Cancel/error changes nothing. A successful scan is
+                                    // a masked draft only; Save remains explicit.
+                                    if (scan.result.success && scan.password != "") {
+                                        password-input.show-password = false;
+                                        new-seed.password.password = scan.password;
+                                        password-input.has-notice = false;
+                                        password-error = false;
+                                    }
+                                    result = scan.result;
+                                }
+                            }
                         }
                     }
                 }

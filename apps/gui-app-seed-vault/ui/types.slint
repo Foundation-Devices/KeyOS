@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2025 Foundation Devices, Inc. <hello@foundation.xyz>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import { CallbackResult } from "@ui/theme.slint";
+
 export enum SeedViewType {
     bitcoin-12,
     bitcoin-24,
@@ -19,6 +21,13 @@ export struct IndexedSeedView {
 
 export struct PasswordView {
     account: string,
+    password: string,
+}
+
+// Returned to the calling form only; never retained in a global scanned-secret property.
+// Empty password with success means cancellation, not an empty replacement.
+export struct PasswordScanResult {
+    result: CallbackResult,
     password: string,
 }
 

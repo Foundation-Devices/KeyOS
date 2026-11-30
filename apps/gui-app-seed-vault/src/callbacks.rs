@@ -8,8 +8,8 @@ use {
         gui_permissions::GuiPermissions,
         seed::SeedType,
         state::{AppState, PendingImport},
-        tr, CallbackResult, Callbacks, ImportedSeedInfo, SeedCallbacks, SeedStatus, SeedView, SeedViewType,
-        TrId,
+        tr, CallbackResult, Callbacks, ImportedSeedInfo, PasswordScanResult, ResultLevel, SeedCallbacks,
+        SeedStatus, SeedView, SeedViewType, TrId,
     },
     anyhow::Context,
     bip85_extended::bip39::Mnemonic,
@@ -290,6 +290,31 @@ pub fn init_callbacks(state: StoredValue<AppState>) {
                     log::error!("QR scan failed: unexpected result type");
                 }
             }
+        }
+    });
+
+    callbacks.on_scan_password_qr(move || {
+        let opts = ScanQrOptions {
+            header_title: tr::lookup_id(TrId::ManualImportImportPassword).into(),
+            message: tr::lookup_id(TrId::CreateItemPasswordFillerText).into(),
+            ..ScanQrOptions::default()
+        };
+        // This return value belongs only to the invoking form. Do not use
+        // pending_import, global QR dispatch, navigation, or storage for it.
+        match crate::password_scan::password_from_scan(open_qr_scanner::<GuiPermissions>(opts)) {
+            Ok(password) => PasswordScanResult {
+                result: CallbackResult::success(),
+                password: password.unwrap_or_default().into(),
+            },
+            Err(_) => PasswordScanResult {
+                // A generic localized error, with no scanner error or payload.
+                result: CallbackResult::failure(
+                    ResultLevel::Error,
+                    tr::lookup_id(TrId::ImportItemFailedHeader).into(),
+                    tr::lookup_id(TrId::ImportItemFailedContent).into(),
+                ),
+                password: SharedString::new(),
+            },
         }
     });
 
