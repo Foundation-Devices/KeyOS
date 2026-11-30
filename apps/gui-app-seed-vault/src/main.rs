@@ -15,6 +15,7 @@ use {
 
 mod callbacks;
 pub mod error;
+mod password_scan;
 mod seed;
 pub mod state;
 

@@ -20,7 +20,8 @@ export component TitledInput inherits VerticalLayout {
     in property <bool> bounded-number: false;
     in property <string> minimum: "";
     in property <string> maximum: "";
-    in property <bool> show-password: false;
+    // Two-way so a form can mask a replacement even after the inner eye toggled.
+    in-out property <bool> show-password: false;
     in property <bool> filter-special-characters: false;
     in property <string> special-chars-removed-label;
     in property <bool> locked: false;
@@ -60,7 +61,7 @@ export component TitledInput inherits VerticalLayout {
         bounded-number: bounded-number;
         minimum: minimum;
         maximum: maximum;
-        show-password: show-password;
+        show-password <=> root.show-password;
         filter-special-characters: filter-special-characters;
         special-chars-removed-label: special-chars-removed-label;
         locked: locked;

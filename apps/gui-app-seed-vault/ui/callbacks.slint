@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { CallbackResult } from "@ui/theme.slint";
-import { ImportedSeedInfo, SeedView, SeedViewType } from "./types.slint";
+import { ImportedSeedInfo, PasswordScanResult, SeedView, SeedViewType } from "./types.slint";
 import { TR2, TrId } from "./gen/tr.slint";
 
 export global Callbacks {
@@ -21,6 +21,7 @@ export global Callbacks {
     callback edit-password(int, string, string, string, int) -> CallbackResult;
     callback delete(int);
     callback scan-qr();
+    callback scan-password-qr() -> PasswordScanResult;
     callback generate-password(string, string) -> string;
     callback import-nsec(SeedView, string) -> CallbackResult;
     callback import-seed-entropy(SeedView, string) -> CallbackResult;
